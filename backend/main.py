@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from datetime import datetime, timedelta
 import urllib
 import models, schemas, crud, utilities
-from database import engine, Base, get_db
+from database import engine, Base, get_db, SessionLocal
 import httpx
 from dotenv import load_dotenv
 from starlette.middleware.sessions import SessionMiddleware
@@ -25,23 +25,51 @@ from collections import Counter
 from sqlalchemy.orm import joinedload
 import spacy
 from collections import Counter
+from fastapi.staticfiles import StaticFiles
 
         
 load_dotenv()
 
 app = FastAPI()
+os.makedirs("uploads/profile", exist_ok=True)
+os.makedirs("uploads/posts-assets", exist_ok=True)
+app.mount("/uploads/profile", StaticFiles(directory="uploads/profile"), name="profile")
+app.mount("/posts-assets", StaticFiles(directory="uploads/posts-assets"), name="posts-assets")
 nlp = spacy.load("en_core_web_sm") 
 
-app.add_middleware(SessionMiddleware, secret_key= os.getenv("SESSION_MIDDLEWARE_CLIENT_SECRET"))
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=os.getenv("SESSION_MIDDLEWARE_CLIENT_SECRET"),
+    same_site="lax",
+    https_only=os.getenv("ENV") == "production",
+)
 
 Base.metadata.create_all(bind=engine)
+
+def seed_topics():
+    names = ["Sports", "Technology", "Health", "Science", "Entertainment", "Business"]
+    with SessionLocal() as db:
+        existing = {t.Topic_Name for t in db.query(models.Topics).all()}
+        for name in names:
+            if name not in existing:
+                db.add(models.Topics(Topic_Name=name))
+        db.commit()
+
+seed_topics()
 
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
 GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET")
 GOOGLE_REDIRECT_URI = os.getenv("GOOGLE_REDIRECT_URI")
 
-newsapi = NewsApiClient(api_key= os.getenv("NEWS_API_CLIENT_KEY"))
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173").rstrip("/")
+
 newsapi_client_key = os.getenv("NEWS_API_CLIENT_KEY")
+
+print("NEWS_API_CLIENT_KEY exists:", bool(newsapi_client_key))
+print("NEWS_API_CLIENT_KEY length:", len(newsapi_client_key) if newsapi_client_key else 0)
+print("============================================")
+
+newsapi = NewsApiClient(api_key=newsapi_client_key)
 
 def parse_date(date_str):
     try:
@@ -108,7 +136,7 @@ async def google_callback(request: Request, db: Session = Depends(get_db)):
         )
         user_info = user_resp.json()
 
-    email = user_info.get("email")
+    email = (user_info.get("email") or "").strip().lower()
     given_name = user_info.get("given_name")
     family_name = user_info.get("family_name")
 
@@ -120,14 +148,14 @@ async def google_callback(request: Request, db: Session = Depends(get_db)):
             "last_name": family_name,
             "email": email
         }
-        return RedirectResponse(url="http://localhost:5173/", status_code=303)
+        return RedirectResponse(url=f"{FRONTEND_URL}/", status_code=303)
     else:
         token = utilities.encrypt_user_data({
         "first_name": given_name,
         "last_name": family_name,
         "email": email
         })
-        redirect_url = f"http://localhost:5173/auth?token={token}"
+        redirect_url = f"{FRONTEND_URL}/auth?token={token}"
         return RedirectResponse(url=redirect_url)
 
 @app.get("/api/user")
@@ -176,6 +204,7 @@ def login(
     Email: str = Form(...),
     Password: str = Form(...)
 ):
+    Email = Email.strip().lower()
     user = db.query(models.Akun).filter(models.Akun.Email == Email).first()
     if not user or not utilities.verify_password(Password, user.Password):
         raise HTTPException(status_code=401, detail="Email or password incorrect")
@@ -201,7 +230,7 @@ def signup(
     user = schemas.Akun_create(
         First_name=First_name,
         Last_name=Last_name,
-        Email=Email,
+        Email=Email.strip().lower(),
         Username=Username,
         Password=Password,
         Confirm_Password=Confirm_Password,
@@ -229,16 +258,20 @@ async def logout(request: Request):
     utilities.logout(request)
     return {"message": "Logged out successfully"}
 
+
 @app.post("/api/edit")
 def upload_profile_picture(
     request: Request,
     db: Session = Depends(get_db),
-    Location: str = Form(...),
+    Location: str = Form(""),
     file: UploadFile = File(default=None),
 ):
     crud.upload_photo(db, request, file)
     crud.update_loc(request, db, Location)
-    return JSONResponse(content={"message": "Profile updated successfully"})
+
+    return JSONResponse(
+        content={"message": "Profile updated successfully"}
+    )
 
 @app.post("/api/delete-photo")
 def delete_profile_picture(
@@ -336,7 +369,7 @@ async def remove_preference(topic_name: str, request: Request, db: Session = Dep
 #fetch news
 async def ambil_headline(category:str = 'general'):
     try:
-        response = newsapi.get_top_headlines(category=category)
+        response = await asyncio.to_thread(newsapi.get_top_headlines, category=category)
     except Exception as e:
         return {"error": f"Error fetching news: {str(e)}"}
 
@@ -361,7 +394,7 @@ async def ambil_headline(category:str = 'general'):
 
 async def ambil_popular(category: str = 'general'):
     try:
-        response = newsapi.get_everything(q="category", sort_by="popularity")
+        response = await asyncio.to_thread(newsapi.get_everything, q="category", sort_by="popularity")
     except Exception as e:
         return {"error": f"Error fetching news: {str(e)}"}
 
@@ -386,7 +419,7 @@ async def ambil_popular(category: str = 'general'):
 
 async def ambilnews_sports(category: str = "sports"):
     try:
-        response = newsapi.get_top_headlines(category="sports")
+        response = await asyncio.to_thread(newsapi.get_top_headlines, category="sports")
     except Exception as e:
         return {"error": f"Error fetching news: {str(e)}"}
 
@@ -430,7 +463,7 @@ async def ambil_reco_actv(bookmarks, likes):
 
     for que in q_list:
         try:
-            response = newsapi.get_everything(q = que, page_size=10)
+            response = await asyncio.to_thread(newsapi.get_everything, q=que, page_size=10)
         except Exception as e:
             continue
 
@@ -465,7 +498,7 @@ async def ambil_reco(getPref):
         cat = cat.lower()
         print(cat)
         try:
-            response = newsapi.get_top_headlines(category = cat)
+            response = await asyncio.to_thread(newsapi.get_top_headlines, category=cat)
         except Exception as e:
             return {"error": f"Error fetching news: {str(e)}"}
 
@@ -490,7 +523,7 @@ async def ambil_reco(getPref):
 
 async def ambilnews_category(cat):
     try:
-        response = newsapi.get_top_headlines(category = cat)
+        response = await asyncio.to_thread(newsapi.get_top_headlines, category=cat)
     except Exception as e:
         return {"error": f"Error fetching news: {str(e)}"}
 
@@ -515,7 +548,7 @@ async def ambilnews_category(cat):
 
 async def ambilnews_newest(cat, page, page_size):
     try:
-        response = newsapi.get_top_headlines(category=cat)
+        response = await asyncio.to_thread(newsapi.get_top_headlines, category=cat)
     except Exception as e:
         return {"error": f"Error fetching news: {str(e)}"}
 
@@ -568,7 +601,13 @@ async def ambilnews_thisweek(category: str = 'general'):
     aweekago = now - timedelta(days=7)
 
     try:
-        response = newsapi.get_everything(q="category", sort_by="popularity", from_param=aweekago.strftime('%Y-%m-%d'), to=now.strftime('%Y-%m-%d'))
+        response = await asyncio.to_thread(
+            newsapi.get_everything,
+            q="category",
+            sort_by="popularity",
+            from_param=aweekago.strftime('%Y-%m-%d'),
+            to=now.strftime('%Y-%m-%d'),
+        )
     except Exception as e:
         return {"error": f"Error fetching news: {str(e)}"}
 
@@ -2115,21 +2154,24 @@ def get_comments(data: schemas.GetCommentResponse, db: Session = Depends(get_db)
 def get_comments(data: schemas.GetCommentResponse, db: Session = Depends(get_db)):
     print("Titles dari www:", datetime.now())
 
-    comments = db.query(models.Comments).\
-        options(joinedload(models.Comments.user_data)).\
-        outerjoin(
-            models.CommLikes,
-            (models.Comments.post_comments == models.CommLikes.comment) &
-            (models.Comments.commented_by == models.CommLikes.commented_by) &
-            (models.Comments.post_title == models.CommLikes.post_title)
-        ).\
-        filter(models.Comments.post_title == data.post_title).\
-        group_by(models.Comments.id).\
-        order_by(
-            desc(func.count(models.CommLikes.id)),
-            desc(models.Comments.created_at)
-        ).\
-        all()
+    like_count = (
+        db.query(func.count(models.CommLikes.id))
+        .filter(
+            models.CommLikes.comment == models.Comments.post_comments,
+            models.CommLikes.commented_by == models.Comments.commented_by,
+            models.CommLikes.post_title == models.Comments.post_title,
+        )
+        .correlate(models.Comments)
+        .scalar_subquery()
+    )
+
+    comments = (
+        db.query(models.Comments)
+        .options(joinedload(models.Comments.user_data))
+        .filter(models.Comments.post_title == data.post_title)
+        .order_by(desc(like_count), desc(models.Comments.created_at))
+        .all()
+    )
 
     result = []
     for comment in comments:
@@ -2276,7 +2318,7 @@ def add_article(
     current_date = datetime.now()
 
     if file and file.filename.strip():
-        upload_dir = "front-end/public/posts-assets"
+        upload_dir = "uploads/posts-assets"
         shortened_dir = "/posts-assets"
         os.makedirs(upload_dir, exist_ok=True)
 
@@ -2339,7 +2381,7 @@ def edit_article(
     article.published_at = datetime.now()
 
     if file and file.filename.strip():
-        upload_dir = "front-end/public/posts-assets"
+        upload_dir = "uploads/posts-assets"
         shortened_dir = "/posts-assets"
         os.makedirs(upload_dir, exist_ok=True)
 

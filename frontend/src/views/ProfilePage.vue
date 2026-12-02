@@ -226,16 +226,15 @@ async function handleSubmitPassword() {
 }
 
 async function handleUploadPhoto() {
-  console.log('location input:', location.value)
   const formData = new FormData()
+  const file = fileInput.value?.files?.[0]
 
-  const file = fileInput.value?.files[0]
+  // Only append a file when the user selected one.
   if (file) {
     formData.append('file', file)
   }
 
-  formData.append('Location', location.value)
-  console.log('formdata: ', formData.get('Location'))
+  formData.append('Location', location.value || '')
 
   try {
     const response = await fetch('/api/edit', {
@@ -246,14 +245,30 @@ async function handleUploadPhoto() {
     const result = await response.json()
 
     if (!response.ok) {
-      taskNoti({ message: result.message || 'Upload failed', success: false })
-    } else {
-      taskNoti({ message: result.message || 'Profile updated successfully', success: true })
-      await new Promise((resolve) => setTimeout(resolve, 3500))
-      window.location.reload()
+      console.error('Profile update failed:', result)
+
+      taskNoti({
+        message: result.detail || result.message || 'Upload failed',
+        success: false,
+      })
+
+      return
     }
+
+    taskNoti({
+      message: result.message || 'Profile updated successfully',
+      success: true,
+    })
+
+    await new Promise((resolve) => setTimeout(resolve, 1500))
+    window.location.reload()
   } catch (err) {
-    taskNoti({ message: err || 'Upload failed', success: false })
+    console.error('Profile upload error:', err)
+
+    taskNoti({
+      message: err.message || 'Upload failed',
+      success: false,
+    })
   }
 }
 
@@ -501,7 +516,10 @@ onMounted(async () => {
         <small>You haven't bookmarked any post yet</small>
       </div>
     </div>
-    <div class="bookmarkscontainer d-flex justify-content-start align-items-start flex-column" :class="articlePosted > 0 ? 'show' : 'd-none'">
+    <div
+      class="bookmarkscontainer d-flex justify-content-start align-items-start flex-column"
+      :class="articlePosted > 0 ? 'show' : 'd-none'"
+    >
       <div
         class="bookmarked-top d-flex justify-content-between align-items-center flex-row mt-4 w-100"
       >

@@ -2,6 +2,8 @@ from fastapi import Request
 from fastapi.responses import RedirectResponse
 from passlib.context import CryptContext
 from itsdangerous import URLSafeSerializer
+import os
+
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
@@ -10,10 +12,8 @@ def hash_password(password: str) -> str:
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     return pwd_context.verify(plain_password, hashed_password)
-    
 
-SECRET_KEY = "awopvinawpoivknmaowi124"
-serializer = URLSafeSerializer(SECRET_KEY)
+serializer = URLSafeSerializer(os.getenv("SECRET_KEY"))
 
 def encrypt_user_data(data: dict) -> str:
     return serializer.dumps(data)

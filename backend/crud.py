@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 from fastapi import HTTPException, Request, UploadFile
-import models, schemas, utilities
+import models as models, schemas as schemas, utilities as utilities
 import os
 from datetime import datetime
 import shutil
@@ -118,8 +118,8 @@ def upload_photo(db: Session, request: Request, file: UploadFile = None):
         raise HTTPException(status_code=404, detail="User not found")
     
     if file and file.filename.strip():
-        upload_dir = "front-end/public/profile"
-        shortened_dir = "/profile"
+        upload_dir = "uploads/profile"
+        shortened_dir = "/uploads/profile"
         os.makedirs(upload_dir, exist_ok=True)
 
         filename = f"{user.id}_{file.filename}"
