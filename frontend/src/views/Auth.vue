@@ -3,294 +3,144 @@ import Noti from '@/components/noti.vue'
 </script>
 
 <template>
-  <div class="flex min-h-screen items-center justify-center bg-[#d4d4d4]">
-    <div
-      class="auth-container relative min-h-[80vh] w-[80%] max-w-full overflow-hidden rounded-[20px] bg-white shadow-[0_5px_15px_rgba(0,0,0,0.35)]"
-      :class="{ active: isSignUp }"
-      id="container"
-    >
-      <!-- SIGN UP -->
-      <div
-        class="auth-signup form-container absolute left-[40%] top-0 z-[1] flex h-full w-[60%] flex-col items-center justify-center opacity-0"
-      >
-        <div class="mb-4">
-          <h1 class="text-[2.5rem] font-normal">
-            Sign <span class="text-[2.5rem] font-extrabold text-red-600">Up</span>
-          </h1>
+  <div class="auth-wrapper">
+    <div class="container" :class="{ active: isSignUp }" id="container">
+      <div class="form-container sign-up">
+        <div class="container-signup">
+          <h1>Sign <span class="UP">Up</span></h1>
         </div>
-
-        <form
-          @submit.prevent="submitSignUp"
-          id="formsignup"
-          class="flex w-full flex-col items-center justify-center bg-white px-10"
-        >
-          <!-- Names -->
-          <div class="flex w-3/4 flex-row items-start gap-4">
-            <div class="w-1/2">
-              <h3 class="text-[15px] font-semibold">First Name</h3>
-              <input
-                type="text"
-                v-model="signup.First_name"
-                placeholder="First Name"
-                required
-                class="my-2 w-full rounded-lg border-0 bg-[#eee] px-[15px] py-[10px] text-[13px] outline-none"
-              />
+        <form @submit.prevent="submitSignUp" id="formsignup">
+          <div class="NamesForm">
+            <div class="FirstName">
+              <h3>First Name</h3>
+              <input type="text" v-model="signup.First_name" placeholder="First Name" required />
             </div>
-
-            <div class="w-1/2">
-              <h3 class="text-[15px] font-semibold">Last Name</h3>
-              <input
-                type="text"
-                v-model="signup.Last_name"
-                placeholder="Last Name"
-                required
-                class="my-2 w-full rounded-lg border-0 bg-[#eee] px-[15px] py-[10px] text-[13px] outline-none"
-              />
+            <div class="LastName">
+              <h3>Last Name</h3>
+              <input type="text" v-model="signup.Last_name" placeholder="Last Name" required />
             </div>
           </div>
-
-          <!-- Email -->
-          <div class="flex w-3/4 items-start">
-            <h3 class="text-[15px] font-semibold">Email Address</h3>
+          <div class="EmailForm">
+            <h3>Email Address</h3>
           </div>
+          <input type="email" v-model="signup.Email" placeholder="Email" required />
 
-          <input
-            type="email"
-            v-model="signup.Email"
-            placeholder="Email"
-            required
-            class="my-2 w-3/4 rounded-lg border-0 bg-[#eee] px-[15px] py-[10px] text-[13px] outline-none"
-          />
-
-          <!-- Username -->
-          <div class="flex w-3/4 items-start">
-            <h3 class="text-[15px] font-semibold">Create Username</h3>
+          <div class="UserName">
+            <h3>Create Username</h3>
           </div>
+          <input type="text" v-model="signup.Username" placeholder="Username" required />
 
-          <input
-            type="text"
-            v-model="signup.Username"
-            placeholder="Username"
-            required
-            class="my-2 w-3/4 rounded-lg border-0 bg-[#eee] px-[15px] py-[10px] text-[13px] outline-none"
-          />
-
-          <!-- Passwords -->
-          <div class="flex w-3/4 flex-row items-start gap-4">
-            <div class="w-1/2">
-              <h3 class="text-[15px] font-semibold">Enter Password</h3>
+          <div class="PassForm">
+            <div class="Enter">
+              <h3>Enter Password</h3>
               <input
                 type="password"
                 v-model="signup.Password"
                 placeholder="Enter Password"
                 minlength="8"
                 required
-                class="my-2 w-full rounded-lg border-0 bg-[#eee] px-[15px] py-[10px] text-[13px] outline-none"
               />
             </div>
-
-            <div class="w-1/2">
-              <h3 class="text-[15px] font-semibold">Re-enter Password</h3>
+            <div class="Confirm">
+              <h3>Re-enter Password</h3>
               <input
                 type="password"
                 v-model="signup.Confirm_Password"
                 placeholder="Confirm Password"
                 minlength="8"
                 required
-                class="my-2 w-full rounded-lg border-0 bg-[#eee] px-[15px] py-[10px] text-[13px] outline-none"
               />
             </div>
           </div>
 
-          <!-- Submit -->
-          <button
-            type="submit"
-            class="my-4 w-3/4 rounded-lg bg-[#dc0000d3] px-8 py-[10px] text-xs font-semibold uppercase tracking-[0.5px] text-white transition-colors duration-300 hover:bg-[#b50000d3]"
-          >
-            Sign <span class="font-extrabold">Up</span>
-          </button>
+          <button type="submit" class="button signup">Sign <span class="UP">Up</span></button>
         </form>
 
-        <!-- Mobile Sign In -->
-        <div class="mobile-switch hidden items-center justify-center">
-          <p class="mr-1 text-sm">Already Have an Account?</p>
-          <button
-            class="!bg-transparent !p-0 !text-xs !font-semibold !text-black underline hover:!text-red-600"
-            @click="isSignUp = false"
-          >
-            Sign In
-          </button>
+        <div class="btn-center">
+          <p>Already Have an Account?</p>
+          <button class="Sgin-in" @click="isSignUp = false">Sign In</button>
         </div>
 
-        <!-- Google Auth -->
-        <div class="flex w-[70%] flex-col items-center justify-center px-10">
-          <div class="flex w-full items-center justify-center">
-            <hr class="w-full border-gray-300" />
-            <h4 class="mx-4 text-base">Or</h4>
-            <hr class="w-full border-gray-300" />
+        <div class="Login-gulugulu">
+          <div class="divider2">
+            <hr />
+            <h4>Or</h4>
+            <hr />
           </div>
-
-          <a
-            @click.prevent="handleGoogleAuth"
-            class="mt-4 flex cursor-pointer flex-row items-center justify-center rounded-md border border-[#ba0000e4] px-4 py-1 transition-colors duration-300 hover:bg-[#dc0000d3] hover:text-white"
-          >
-            <img src="/image-assets/Google_logo.webp" alt="Google" class="h-5 w-5" />
-            <h4 class="ml-2 text-[10px] font-normal">
-              Continue With <span class="font-bold">Google</span>
-            </h4>
+          <a @click.prevent="handleGoogleAuth" class="btn-gulugulu">
+            <img src="/image-assets/Google_logo.webp" alt="" />
+            <h4>Continue With <span id="Google">Google</span></h4>
           </a>
         </div>
       </div>
 
-      <!-- SIGN IN -->
-      <div
-        class="auth-signin form-container absolute left-[40%] top-0 z-[2] flex h-full w-[60%] flex-col items-center justify-center"
-      >
-        <div class="mb-4">
-          <h1 class="text-[2.5rem] font-normal">
-            Sign <span class="text-[2.5rem] font-extrabold text-red-600">In</span>
-          </h1>
+      <div class="form-container sign-in">
+        <div class="container-signin">
+          <h1>Sign <span class="IN">In</span></h1>
         </div>
+        <form @submit.prevent="submitLogin" id="formsignin">
+          <div class="EmailForm"><h3>Email Address</h3></div>
+          <input type="email" v-model="signin.Email" placeholder="Email" required />
 
-        <form
-          @submit.prevent="submitLogin"
-          id="formsignin"
-          class="mt-8 flex w-full flex-col items-center justify-center bg-white px-10"
-        >
-          <div class="flex w-3/4 items-start">
-            <h3 class="text-[15px] font-semibold">Email Address</h3>
-          </div>
+          <div class="PassForm"><h3>Password</h3></div>
+          <input type="password" v-model="signin.Password" placeholder="Password" required />
 
-          <input
-            type="email"
-            v-model="signin.Email"
-            placeholder="Email"
-            required
-            class="my-2 w-3/4 rounded-lg border-0 bg-[#eee] px-[15px] py-[10px] text-[13px] outline-none"
-          />
-
-          <div class="flex w-3/4 items-start">
-            <h3 class="text-[15px] font-semibold">Password</h3>
-          </div>
-
-          <input
-            type="password"
-            v-model="signin.Password"
-            placeholder="Password"
-            required
-            class="my-2 w-3/4 rounded-lg border-0 bg-[#eee] px-[15px] py-[10px] text-[13px] outline-none"
-          />
-
-          <button
-            type="submit"
-            class="my-8 w-3/4 rounded-lg bg-[#dc0000d3] px-8 py-[10px] text-xs font-semibold uppercase tracking-[0.5px] text-white transition-colors duration-300 hover:bg-[#b50000d3]"
-          >
-            Sign <span class="font-extrabold">In</span>
-          </button>
+          <button type="submit" class="button">Sign <span class="IN">In</span></button>
         </form>
 
-        <!-- Mobile Sign Up -->
-        <div class="mobile-switch hidden items-center justify-center">
-          <p class="mr-1 text-sm">Don't Have an Account?</p>
-          <button
-            class="!bg-transparent !p-0 !text-xs !font-semibold !text-black underline hover:!text-red-600"
-            @click="isSignUp = true"
-          >
-            Sign Up
-          </button>
+        <div class="btn-center">
+          <p>Don't Have an Account?</p>
+          <button class="Sgin-up" @click="isSignUp = true">Sign Up</button>
         </div>
 
-        <!-- Google Auth -->
-        <div class="flex w-[70%] flex-col items-center justify-center px-10">
-          <div class="flex w-full items-center justify-center">
-            <hr class="w-full border-gray-300" />
-            <h4 class="mx-4 text-base">Or</h4>
-            <hr class="w-full border-gray-300" />
+        <div class="Login-gulugulu">
+          <div class="divider2">
+            <hr />
+            <h4>Or</h4>
+            <hr />
           </div>
-
-          <a
-            @click.prevent="handleGoogleAuth"
-            class="mt-4 flex cursor-pointer flex-row items-center justify-center rounded-md border border-[#ba0000e4] px-4 py-1 transition-colors duration-300 hover:bg-[#dc0000d3] hover:text-white"
-          >
-            <img src="/image-assets/Google_logo.webp" alt="Google" class="h-5 w-5" />
-            <h4 class="ml-2 text-[10px] font-normal">
-              Continue With <span class="font-bold">Google</span>
-            </h4>
+          <a @click.prevent="handleGoogleAuth" class="btn-gulugulu">
+            <img src="/image-assets/Google_logo.webp" alt="" />
+            <h4>Continue With <span id="Google">Google</span></h4>
           </a>
         </div>
       </div>
 
-      <!-- TOGGLE PANEL -->
-      <div
-        class="auth-toggle-container absolute left-0 top-0 z-[1000] h-full w-[40%] overflow-hidden"
-      >
-        <div
-          class="auth-toggle relative flex h-full w-full translate-x-0 flex-col bg-white text-black"
-          :class="{ active: isSignUp }"
-          id="tooogle"
-        >
-          <!-- LEFT PANEL -->
-          <div
-            class="auth-toggle-left toggle-panel absolute top-0 flex h-full w-full translate-x-[-200%] flex-col items-center justify-center px-[30px] text-center"
-          >
-            <div
-              class="flex h-full w-full flex-col items-center justify-center rounded-[20px] bg-[#9a9a9a7f] p-[5%] backdrop-blur-sm"
-            >
-              <div class="flex h-full flex-col items-center justify-center">
-                <div class="text-right text-white">
-                  <h1 class="text-3xl font-extrabold">
-                    Stay Informed, Stay Ahead—Bringing You the News That Matters.
-                  </h1>
+      <div class="toggle-container">
+        <div class="toggle" :class="{ active: isSignUp }" id="tooogle">
+          <div class="toggle-panel toggle-left">
+            <div class="container-baru">
+              <div class="divider">
+                <div class="text-big-right">
+                  <h1>Stay Informed, Stay Ahead—Bringing You the News That Matters.</h1>
                 </div>
-
-                <div class="w-full text-right text-white">
-                  <p class="my-5 text-sm font-medium leading-5">
-                    Welcome, Sign Up to Access the Website Full Feature
-                  </p>
+                <div class="text-mid-right">
+                  <p>Welcome, Sign Up to Access the Website Full Feature</p>
                 </div>
               </div>
-
-              <div class="flex w-full flex-col items-end justify-center">
-                <p class="mb-2 text-right text-sm text-white">Already Have an Account?</p>
-                <button
-                  class="!bg-transparent !p-0 !text-xs !font-semibold !text-white underline transition-colors hover:!text-red-600"
-                  @click="isSignUp = false"
-                >
-                  Sign In
-                </button>
+              <div class="btn-right">
+                <p style="text-align: right; color: white; margin-bottom: 0.5rem">
+                  Already Have an Account?
+                </p>
+                <button class="Sgin-in" @click="isSignUp = false">Sign In</button>
               </div>
             </div>
           </div>
-
-          <!-- RIGHT PANEL -->
-          <div
-            class="auth-toggle-right toggle-panel absolute right-0 top-0 flex h-full w-full translate-x-0 flex-col items-center justify-center px-[30px] text-center"
-          >
-            <div
-              class="flex h-full w-full flex-col items-center justify-center rounded-[20px] bg-[#9a9a9a7f] p-[5%] backdrop-blur-sm"
-            >
-              <div class="flex h-full flex-col items-center justify-center">
-                <div class="text-left text-white">
-                  <h1 class="text-3xl font-extrabold">
-                    Stay Informed, Stay Ahead—Bringing You the News That Matters.
-                  </h1>
+          <div class="toggle-panel toggle-right">
+            <div class="container-baru">
+              <div class="divider">
+                <div class="text-big-left">
+                  <h1>Stay Informed, Stay Ahead—Bringing You the News That Matters.</h1>
                 </div>
-
-                <div class="w-full text-left text-white">
-                  <p class="my-5 text-sm font-medium leading-5">
-                    Welcome, Sign In to Access the Website Full Feature
-                  </p>
+                <div class="text-mid-left">
+                  <p>Welcome, Sign In to Access the Website Full Feature</p>
                 </div>
               </div>
-
-              <div class="flex w-full flex-col items-start justify-center">
-                <p class="mb-2 text-left text-sm text-white">Don't Have an Account?</p>
-                <button
-                  class="!bg-transparent !p-0 !text-xs !font-semibold !text-white underline transition-colors hover:!text-red-600"
-                  @click="isSignUp = true"
-                >
-                  Sign Up
-                </button>
+              <div class="btn-left">
+                <p style="text-align: left; color: white; margin-bottom: 0.5rem">
+                  Don't Have an Account?
+                </p>
+                <button class="Sgin-up" @click="isSignUp = true">Sign Up</button>
               </div>
             </div>
           </div>
@@ -349,7 +199,7 @@ export default {
 
       const formData = new FormData()
       for (const key in this.signup) {
-        if (key !== 'confirmPassword') {
+        if (key !== 'Confirm_Password') {
           formData.append(key, this.signup[key])
         }
       }
@@ -450,6 +300,11 @@ export default {
         this.taskMsg = message
         this.isSuccess = success
         const noti = document.querySelector('.noti')
+        if (!noti) {
+          resolve()
+          return
+        }
+
         noti.classList.add('show')
 
         setTimeout(() => {
@@ -465,27 +320,302 @@ export default {
 </script>
 
 <style scoped>
-/* Font */
-.auth-container,
-.auth-container * {
-  font-family: 'Quicksand', sans-serif;
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
   box-sizing: border-box;
+  font-family: 'Quicksand', sans-serif;
 }
 
-/* Main form animation */
+.auth-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background-color: #d4d4d4;
+}
+
+.rember {
+  font-family: 'Quicksand', 'sans-serif';
+}
+
+.rember a {
+  color: white;
+  text-decoration: none;
+  transition: all 1000ms ease;
+  cursor: pointer;
+}
+
+.rember a:hover {
+  text-decoration: underline;
+  scale: 106%;
+  color: #38b6ff;
+}
+
+.container {
+  background-color: #fff;
+  border-radius: 20px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.35);
+  position: relative;
+  overflow: hidden;
+  width: 80%;
+  max-width: 100%;
+  min-height: 80%;
+}
+
+.container p {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.3px;
+  margin: 20px 0;
+}
+
+.text-mid-left {
+  width: 100%;
+}
+
+.text-big-left h1 {
+  font-size: 2em;
+  font-weight: 800;
+}
+
+.text-mid-right {
+  width: 100%;
+}
+
+.text-big-right h1 {
+  font-size: 2em;
+  font-weight: 800;
+}
+
+.container span {
+  font-size: 12px;
+}
+
+.container a {
+  color: #333;
+  font-size: 13px;
+  text-decoration: none;
+  margin: 15px 0 10px;
+}
+
+.container button {
+  background-color: #dc0000d3;
+  color: #fff;
+  font-size: 12px;
+  padding: 10px 45px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 300ms ease;
+}
+
+.container .button {
+  margin-top: 3rem;
+  margin-bottom: 2rem;
+}
+
+.container .button.signup {
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+
+.button {
+  width: 75%;
+}
+
+.Login-gulugulu {
+  width: 70%;
+  padding: 0 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+
+.btn-gulugulu {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: row;
+  margin-top: 1rem;
+  border: solid 1px #ba0000e4;
+  color: black;
+  border-radius: 5px;
+  cursor: pointer;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  padding-top: 0.2rem;
+  padding-bottom: 0.2rem;
+  transition: all 0.3s;
+}
+
+.btn-gulugulu:hover {
+  background-color: #dc0000d3;
+  color: white;
+}
+
+.btn-gulugulu h4 {
+  font-size: 10px;
+  font-weight: normal;
+}
+
+#Google {
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.btn-gulugulu img {
+  width: 20px;
+  height: 20px;
+}
+
+.divider2 {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: row;
+  width: 100%;
+}
+
+.divider2 h4 {
+  margin-left: 1rem;
+  margin-right: 1rem;
+  font-size: 1rem;
+}
+
+.divider2 hr {
+  width: 100%;
+}
+
+form button:hover {
+  background-color: #b50000d3;
+}
+
+.container button.hidden {
+  color: #f75f00;
+  background-color: white;
+}
+
+.container button.hidden:hover {
+  border-color: #f75f00;
+  background-color: #38b6ff;
+  border-color: #38b6ff;
+  color: #fff;
+  font-weight: 800;
+}
+
+.container form {
+  background-color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 0 40px;
+  width: 100%;
+}
+
+#tooogle {
+  background-image: url('/image-assets/BG_Login.png') !important;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.container-signin {
+  margin-bottom: 1rem;
+}
+
+.container-signin h1 {
+  font-size: 2.5rem;
+  font-weight: normal;
+}
+
+.container-signin .IN {
+  font-size: 2.5rem;
+  font-weight: bolder;
+}
+
+.container-signup {
+  margin-bottom: 1rem;
+}
+
+.container-signup h1 {
+  font-size: 2.5rem;
+  font-weight: normal;
+}
+
+.container-signup .UP {
+  font-size: 2.5rem;
+  font-weight: bolder;
+}
+
+input {
+  background-color: #eee;
+  border: none;
+  margin: 8px 0;
+  padding: 10px 15px;
+  font-size: 13px;
+  border-radius: 8px;
+  width: 75%;
+  outline: none;
+}
+
+form.signup p {
+  margin-top: 0;
+  margin-bottom: 0;
+  text-align: left;
+}
+
+.container select {
+  background-color: #eee;
+  border: none;
+  margin: 8px 0;
+  padding: 10px 15px;
+  font-size: 13px;
+  border-radius: 8px;
+  width: 100%;
+  outline: none;
+}
+
 .form-container {
+  position: absolute;
+  top: 0;
+  height: 100%;
   transition: all 0.6s ease-in-out;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
 }
 
-.auth-container.active .auth-signin {
+.sign-in {
+  left: 40%;
+  width: 60%;
+  z-index: 2;
+}
+
+.container.active .sign-in {
   transform: translateX(-150%);
 }
 
-.auth-signup {
-  animation: none;
+#formsignin {
+  margin-top: 2rem;
 }
 
-.auth-container.active .auth-signup {
+.sign-up {
+  left: 40%;
+  width: 60%;
+  opacity: 0;
+  z-index: 1;
+}
+
+.container.active .sign-up {
   transform: translateX(-66.5%);
   opacity: 1;
   z-index: 5;
@@ -498,7 +628,6 @@ export default {
     opacity: 0;
     z-index: 1;
   }
-
   50%,
   100% {
     opacity: 1;
@@ -506,144 +635,818 @@ export default {
   }
 }
 
-/* Toggle panel */
-.auth-toggle-container {
-  transition: all 0.6s ease-in-out;
+.social-icons {
+  margin: 20px 0;
 }
 
-.auth-container.active .auth-toggle-container {
+.social-icons a {
+  border: 1px solid #ccc;
+  border-radius: 20%;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 3px;
+  width: 40px;
+  height: 40px;
+}
+
+.toggle-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 40%;
+  height: 100%;
+  overflow: hidden;
+  transition: all 0.6s ease-in-out;
+
+  z-index: 1000;
+}
+
+.container.active .toggle-container {
   transform: translateX(150%);
 }
 
-.auth-toggle {
+.toggle {
+  background-color: #ffffff;
+  height: 100%;
+  background: #ffffff;
+  color: #000000;
+  position: relative;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  transform: translateX(0);
   transition: all 0.6s ease-in-out;
 }
 
-.auth-container.active .auth-toggle {
+.toggle.active {
+  background-color: #ffffff;
+  height: 100%;
+  background: #ffffff;
+  color: #000000;
+  position: relative;
+  left: -50%;
+  height: 100%;
+  width: 100%;
+  transform: translateX(0);
+  transition: all 0.6s ease-in-out;
+}
+
+.container.active .toggle {
   transform: translateX(50%);
 }
 
 .toggle-panel {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 0 30px;
+  text-align: center;
+  top: 0;
+  transform: translateX(0);
   transition: all 0.6s ease-in-out;
 }
 
-.auth-container.active .auth-toggle-left {
+.container-baru {
+  background-color: #9a9a9a7f;
+  backdrop-filter: blur(4px);
+  height: 100%;
+  width: 100%;
+  margin: 5%;
+  padding: 5%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  border-radius: 20px;
+}
+
+.divider {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  height: 100%;
+}
+
+.text-big-right {
+  text-align: right;
+  color: white;
+}
+.text-big-left {
+  text-align: left;
+  color: white;
+}
+
+.Sgin-in {
+  background-color: transparent !important;
+  color: #fff;
+  font-size: 12px;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 8px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 300ms ease;
+  text-decoration: underline;
+}
+
+.Sgin-in:hover {
+  font-weight: bolder;
+  color: #dc0000d3;
+}
+
+.EmailForm {
+  display: flex;
+  align-items: start;
+  width: 75%;
+}
+
+.EmailForm h3 {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.PassForm {
+  width: 75%;
+  display: flex;
+  justify-content: left;
+  align-items: start;
+  flex-direction: row;
+}
+
+.PassForm h3 {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.Sgin-up {
+  background-color: transparent !important;
+  color: #fff;
+  font-size: 12px;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 8px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 300ms ease;
+  text-decoration: underline;
+}
+
+.Sgin-up:hover {
+  font-weight: bolder;
+  color: #dc0000d3;
+}
+
+.text-mid-right p {
+  text-align: right;
+  color: white;
+  font-weight: 500;
+}
+
+.text-mid-left p {
+  text-align: left;
+  color: white;
+  font-weight: 500;
+}
+
+.btn-right {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  flex-direction: column;
+}
+
+.btn-left {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: start;
+  flex-direction: column;
+}
+
+.toggle-left {
+  transform: translateX(-200%);
+}
+
+.container.active .toggle-left {
   transform: translateX(0);
 }
 
-.auth-container.active .auth-toggle-right {
+.toggle-right {
+  right: 0;
+  transform: translateX(0);
+}
+
+.container.active .toggle-right {
   transform: translateX(200%);
 }
 
-/* Background image */
-.auth-toggle {
-  background-image: url('/image-assets/BG_Login.png');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+.NamesForm {
+  width: 75%;
+  display: flex;
+  justify-content: left;
+  align-items: start;
+  flex-direction: row;
 }
 
-/* Tablet and smaller screens */
+.FirstName {
+  width: 50%;
+}
+
+.LastName {
+  width: 50%;
+}
+
+.UserName {
+  width: 75%;
+  display: flex;
+  justify-content: left;
+  align-items: start;
+  flex-direction: row;
+}
+
+.UserName h3 {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.FirstName {
+  margin-right: 1rem;
+}
+
+.FirstName h3 {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.LastName h3 {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.FirstName input {
+  width: 100% !important;
+}
+
+.LastName input {
+  width: 100% !important;
+}
+
+.Enter {
+  margin-right: 1rem;
+  width: 50%;
+}
+
+.Confirm {
+  width: 50%;
+}
+
+.Enter h3 {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.Confirm h3 {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.Enter input {
+  width: 100%;
+}
+
+.Confirm input {
+  width: 100%;
+}
+
+.btn-center {
+  display: none;
+}
+
 @media (max-width: 1025px) {
-  .auth-signup form,
-  .auth-signin form {
-    padding-left: 30px;
-    padding-right: 30px;
+  .NamesForm {
+    width: 90%;
+  }
+
+  input {
+    width: 90%;
+  }
+
+  .sign-up {
+    left: 39.9%;
+  }
+
+  .PassForm {
+    width: 90%;
+    display: flex;
+    justify-content: left;
+    align-items: start;
+    flex-direction: row;
+  }
+
+  .EmailForm {
+    width: 90%;
+  }
+
+  .UserName {
+    width: 90%;
+  }
+
+  .button {
+    width: 90%;
+  }
+
+  .btn-center {
+    display: none;
   }
 }
 
 @media (max-width: 1000px) {
-  .auth-toggle-container {
+  .toggle-container {
     display: none;
   }
 
-  .auth-signin {
-    left: 0;
-    width: 100%;
+  .container form {
+    padding: 0 30px;
   }
 
-  .auth-signup {
+  .sign-in {
+    left: 0;
+    width: 100%;
+    z-index: 2;
+  }
+
+  .sign-up {
     left: 66.5%;
     width: 100%;
   }
 
-  .auth-signin,
-  .auth-signup {
-    transition: all 0.6s ease-in-out;
+  .Sgin-in {
+    color: black !important;
+  }
+  .Sgin-in:hover {
+    font-weight: bolder;
+    color: #dc0000d3 !important;
   }
 
-  .auth-signup .mobile-switch,
-  .auth-signin .mobile-switch {
-    display: flex;
+  .Sgin-up {
+    color: black !important;
   }
+  .Sgin-up:hover {
+    font-weight: bolder;
+    color: #dc0000d3 !important;
+  }
+
+  .btn-center p {
+    text-align: left;
+    color: rgb(0, 0, 0) !important;
+    margin-right: 0.2rem;
+  }
+
+  .btn-center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: row;
+  }
+
+  .container .button.signup {
+    margin-bottom: 0.6rem;
+  }
+
+  
 }
 
-/* Mobile */
-@media (max-width: 480px) {
-  .auth-container {
-    min-height: 60vh;
+@media (max-width: 768px) {
+  .toggle-container {
+    display: none;
   }
 
-  .auth-signup h1,
-  .auth-signin h1 {
+  .container form {
+    padding: 0 30px;
+  }
+
+  .sign-in {
+    left: 0;
+    width: 100%;
+    z-index: 2;
+  }
+
+  .sign-up {
+    left: 66.5%;
+    width: 100%;
+  }
+
+  .Sgin-in {
+    color: black !important;
+  }
+  .Sgin-in:hover {
+    font-weight: bolder;
+    color: #dc0000d3 !important;
+  }
+
+  .Sgin-up {
+    color: black !important;
+  }
+  .Sgin-up:hover {
+    font-weight: bolder;
+    color: #dc0000d3 !important;
+  }
+
+  .btn-center p {
+    text-align: left;
+    color: rgb(0, 0, 0) !important;
+    margin-right: 0.2rem;
+  }
+
+  .btn-center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: row;
+  }
+
+  .container .button.signup {
+    margin-bottom: 0.6rem;
+  }
+
+  
+}
+
+@media (max-width: 480px) {
+  .toggle-container {
+    display: none;
+  }
+  .sign-in {
+    left: 0;
+    width: 100%;
+    z-index: 2;
+  }
+
+  .sign-up {
+    left: 66.5%;
+    width: 100%;
+  }
+
+  .Sgin-in {
+    color: black !important;
+    font-size: 11px !important;
+  }
+  .Sgin-in:hover {
+    font-weight: bolder;
+    color: #dc0000d3 !important;
+  }
+
+  .Sgin-up {
+    color: black !important;
+    font-size: 11px !important;
+  }
+  .Sgin-up:hover {
+    font-weight: bolder;
+    color: #dc0000d3 !important;
+  }
+
+  .btn-center p {
+    font-size: 11px;
+    text-align: left;
+    color: rgb(0, 0, 0) !important;
+    margin-right: 0.2rem;
+  }
+
+  .btn-center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: row;
+  }
+
+  .container .button.signup {
+    margin-bottom: 0.6rem;
+  }
+
+  .container-signup {
+    margin-bottom: 1rem;
+  }
+
+  .container-signup h1 {
+    font-size: 1.5rem;
+    font-weight: normal;
+  }
+
+  .UserName {
+    width: 100%;
+  }
+  .EmailForm {
+    width: 100%;
+  }
+
+  input {
+    width: 100%;
+  }
+  .FirstName h3 {
+    font-weight: 600;
+    font-size: 12px;
+  }
+  .LastName h3 {
+    font-weight: 600;
+    font-size: 12px;
+  }
+  .EmailForm h3 {
+    font-weight: 600;
+    font-size: 12px;
+  }
+  .UserName h3 {
+    font-weight: 600;
+    font-size: 12px;
+  }
+  .Enter h3 {
+    font-weight: 600;
+    font-size: 12px;
+  }
+  .Confirm h3 {
+    font-weight: 600;
+    font-size: 12px;
+  }
+
+  .PassForm h3 {
+    font-weight: 600;
+    font-size: 11px;
+  }
+
+  .Confirm input {
+    width: 100%;
+  }
+
+  .Enter input {
+    width: 100%;
+  }
+
+  .container-signup .UP {
+    font-size: 1.5rem;
+    font-weight: bolder;
+  }
+
+  .button {
+    width: 100%;
+  }
+
+  .NamesForm {
+    width: 100% !important;
+  }
+
+  .PassForm {
+    width: 100% !important;
+  }
+
+  .Login-gulugulu {
+    width: 100%;
+  }
+  .container-signin h1 {
     font-size: 1.5rem;
   }
 
-  .auth-signup form,
-  .auth-signin form {
-    padding-left: 20px;
-    padding-right: 20px;
+  .container-signin .IN {
+    font-size: 1.5rem;
   }
 
-  .auth-signup h3,
-  .auth-signin h3 {
-    font-size: 12px;
+  .container-signin {
+    margin: 0;
   }
 
-  .auth-signup input,
-  .auth-signin input {
-    font-size: 12px;
+  @media (max-height: 1024px) {
+    .container {
+      min-height: 60%;
+    }
   }
 
-  .auth-signup button[type='submit'],
-  .auth-signin button[type='submit'] {
-    width: 100%;
+  @media (max-height: 910px) {
+    .container {
+      min-height: 60%;
+    }
+  }
+  @media (max-height: 820px) {
+    .container {
+      min-height: 65%;
+    }
   }
 
-  .auth-signup > div:last-child,
-  .auth-signin > div:last-child {
-    width: 100%;
+  @media (max-height: 725px) {
+    .container {
+      min-height: 80%;
+    }
+  }
+
+  @media (max-height: 600px) {
+    .container {
+      min-height: 85%;
+    }
+  }
+
+  @media (max-height: 525px) {
+    .container {
+      min-height: 95%;
+    }
   }
 }
 
 @media (max-width: 375px) {
-  .auth-container {
-    min-height: 50vh;
+  .toggle-container {
+    display: none;
+  }
+  .sign-in {
+    left: 0;
+    width: 100%;
+    z-index: 2;
   }
 
-  .auth-signup h3,
-  .auth-signin h3 {
+  .sign-up {
+    left: 66.5%;
+    width: 100%;
+  }
+
+  .Sgin-in {
+    color: black !important;
+    font-size: 9px !important;
+  }
+  .Sgin-in:hover {
+    font-weight: bolder;
+    color: #dc0000d3 !important;
+  }
+
+  .Sgin-up {
+    color: black !important;
+    font-size: 9px !important;
+  }
+  .Sgin-up:hover {
+    font-weight: bolder;
+    color: #dc0000d3 !important;
+  }
+
+  .btn-center p {
+    font-size: 9px;
+    text-align: left;
+    color: rgb(0, 0, 0) !important;
+    margin-right: 0.2rem;
+  }
+
+  .btn-center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: row;
+  }
+
+  .container button {
+    font-size: 9px !important;
+    padding: 8px 45px;
+  }
+
+  .container .button.signup {
+    margin-bottom: 0.6rem;
+  }
+
+  .container p {
+    margin: 9.5px 0.2rem !important;
+  }
+
+  .container-signin {
+    margin: 0;
+  }
+
+  .container-signin h1 {
+    font-size: 1.5rem;
+  }
+
+  .container-signin .IN {
+    font-size: 1.5rem;
+  }
+
+  .container-signup {
+    margin-bottom: 1rem;
+  }
+
+  .container-signup h1 {
+    font-size: 1.5rem;
+    font-weight: normal;
+  }
+
+  .container span {
+    font-size: 9px;
+  }
+
+  .UserName {
+    width: 105%;
+  }
+  .EmailForm {
+    width: 105%;
+  }
+
+  input {
+    width: 105%;
+    font-size: 9px;
+  }
+  .FirstName h3 {
+    font-weight: 600;
+    font-size: 10px;
+  }
+  .LastName h3 {
+    font-weight: 600;
+    font-size: 10px;
+  }
+  .EmailForm h3 {
+    font-weight: 600;
+    font-size: 10px;
+  }
+  .UserName h3 {
+    font-weight: 600;
+    font-size: 10px;
+  }
+  .Enter h3 {
+    font-weight: 600;
+    font-size: 10px;
+  }
+  .Confirm h3 {
+    font-weight: 600;
     font-size: 10px;
   }
 
-  .auth-signup input,
-  .auth-signin input {
+  .PassForm h3 {
+    font-weight: 600;
     font-size: 9px;
   }
 
-  .auth-signup .mobile-switch p,
-  .auth-signin .mobile-switch p {
-    font-size: 9px;
+  .Confirm input {
+    width: 100%;
   }
 
-  .auth-signup .mobile-switch button,
-  .auth-signin .mobile-switch button {
-    font-size: 9px !important;
+  .Enter input {
+    width: 100%;
   }
 
-  .auth-container button[type='submit'] {
-    font-size: 9px;
-    padding: 8px 20px;
+  .container-signup .UP {
+    font-size: 1.5rem;
+    font-weight: bolder;
+  }
+
+  .button {
+    width: 100%;
+  }
+
+  .NamesForm {
+    width: 105% !important;
+  }
+
+  .PassForm {
+    width: 105% !important;
+  }
+
+  .Login-gulugulu {
+    width: 105%;
+  }
+
+  @media (max-height: 1024px) {
+    .container {
+      min-height: 50%;
+    }
+  }
+
+  @media (max-height: 910px) {
+    .container {
+      min-height: 55%;
+    }
+  }
+  @media (max-height: 820px) {
+    .container {
+      min-height: 65%;
+    }
+  }
+
+  @media (max-height: 725px) {
+    .container {
+      min-height: 75%;
+    }
+  }
+
+  @media (max-height: 600px) {
+    .container {
+      min-height: 80%;
+    }
+  }
+
+  @media (max-height: 525px) {
+    .container {
+      min-height: 90%;
+    }
   }
 }
 </style>
