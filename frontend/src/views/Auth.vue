@@ -199,9 +199,7 @@ export default {
 
       const formData = new FormData()
       for (const key in this.signup) {
-        if (key !== 'Confirm_Password') {
-          formData.append(key, this.signup[key])
-        }
+        formData.append(key, this.signup[key])
       }
 
       console.log(formData)
