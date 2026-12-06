@@ -523,7 +523,7 @@ onMounted(async () => {
             <div
               v-for="topic in preferredTopics.slice(0, 6)"
               :key="topic"
-              class="news-cat d-flex justify-content-center align-items-center"
+              class="news-cat d-flex justify-content-center align-items-center truncate"
               :class="topic.replace(/\s+/g, '-')"
             >
               <p class="px-1 mb-0">{{ topic }}</p>
