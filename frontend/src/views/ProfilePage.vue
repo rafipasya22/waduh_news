@@ -27,6 +27,7 @@ const recq = ref([])
 const total_likes = ref(null)
 const total_bookmarks = ref(null)
 const bookmarkedPosts = ref([])
+
 const form = ref({
   First_name: '',
   Last_name: '',
@@ -67,6 +68,7 @@ function copyLink(event) {
 
   const msg_container = input_container.closest('.copy-link-container')
   const msg = msg_container.querySelector('.text-success')
+
   if (!msg) {
     console.log('gaada')
   } else {
@@ -79,13 +81,18 @@ function copyLink(event) {
 
 async function deletePost(post) {
   try {
-    const res = await fetch(`/api/remove-user-posts`, {
+    const res = await fetch('/api/remove-user-posts', {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ Title: post.title }),
     })
+
     if (!res.ok) throw new Error('Error deleting post')
-    userPosts.value = userPosts.value.filter((t) => t.title !== post.title)
+
+    userPosts.value = userPosts.value.filter(
+      (t) => t.title !== post.title,
+    )
+
     taskNoti({ message: 'Post deleted', success: true })
   } catch (error) {
     console.error('Error deleting post:', error)
@@ -100,11 +107,7 @@ async function get_total_likes() {
     if (!res.ok) throw new Error('Failed to fetch session')
 
     const data = await res.json()
-    if (data.total_likes_by) {
-      total_likes.value = data.total_likes_by || 0
-    } else {
-      total_likes.value = 0
-    }
+    total_likes.value = data.total_likes_by || 0
   } catch (err) {
     console.error('Error getting user info:', err)
     total_likes.value = 0
@@ -118,11 +121,7 @@ async function get_total_bookmarks() {
     if (!res.ok) throw new Error('Failed to fetch session')
 
     const data = await res.json()
-    if (data.total_bookmarks_by) {
-      total_bookmarks.value = data.total_bookmarks_by || 0
-    } else {
-      total_bookmarks.value = 0
-    }
+    total_bookmarks.value = data.total_bookmarks_by || 0
   } catch (err) {
     console.error('Error getting user info:', err)
     total_bookmarks.value = 0
@@ -130,9 +129,8 @@ async function get_total_bookmarks() {
 }
 
 function capitalize(input) {
-  if (!input) {
-    return ''
-  }
+  if (!input) return ''
+
   return input.charAt(0).toUpperCase() + input.slice(1)
 }
 
@@ -142,9 +140,14 @@ async function getBookmarkedPosts() {
 
   if (data.bookmarks && data.bookmarks.length > 0) {
     const slicedNews = data.bookmarks.slice(0, 4)
+
     await getlike(slicedNews)
     await getcomments(slicedNews)
-    return slicedNews.map((post) => ({ ...post, sourceType: 'bookmarks' }))
+
+    return slicedNews.map((post) => ({
+      ...post,
+      sourceType: 'bookmarks',
+    }))
   }
 
   return []
@@ -156,9 +159,14 @@ async function getuserposts() {
 
   if (data.posts && data.posts.length > 0) {
     const slicedNews = data.posts.slice(0, 4)
+
     await getlike(slicedNews)
     await getcomments(slicedNews)
-    return slicedNews.map((post) => ({ ...post, sourceType: 'userpost' }))
+
+    return slicedNews.map((post) => ({
+      ...post,
+      sourceType: 'userpost',
+    }))
   }
 
   return []
@@ -171,11 +179,7 @@ async function gettotalarticles() {
     if (!res.ok) throw new Error('Failed to fetch session')
 
     const data = await res.json()
-    if (data.total_items) {
-      articlePosted.value = data.total_items || 0
-    } else {
-      articlePosted.value = 0
-    }
+    articlePosted.value = data.total_items || 0
   } catch (err) {
     console.error('Error getting user info:', err)
     articlePosted.value = 0
@@ -187,9 +191,11 @@ function previewImage(event) {
 
   if (file && file.type.startsWith('image/')) {
     const reader = new FileReader()
+
     reader.onload = () => {
       previewSrc.value = reader.result
     }
+
     reader.readAsDataURL(file)
   }
 }
@@ -197,10 +203,15 @@ function previewImage(event) {
 async function handleBookmark(post) {
   try {
     await toggleBookmark(post)
+
     bookmarkedPosts.value = bookmarkedPosts.value.filter(
       (p) => p.title !== post.title,
     )
-    taskNoti({ message: 'Bookmark deleted', success: true })
+
+    taskNoti({
+      message: 'Bookmark deleted',
+      success: true,
+    })
   } catch (error) {
     taskNoti({
       message: error || 'Deleting bookmark failed',
@@ -229,6 +240,7 @@ async function handleSubmitPassword() {
       errorMessage.value = data.detail || 'An unknown error occurred'
     } else {
       alert('Password updated successfully!')
+
       oldPass.value = ''
       newPass.value = ''
       confirmPass.value = ''
@@ -307,7 +319,10 @@ const deletephoto = async () => {
     await new Promise((resolve) => setTimeout(resolve, 3500))
     window.location.reload()
   } catch (err) {
-    taskNoti({ message: err || 'Upload failed', success: false })
+    taskNoti({
+      message: err || 'Upload failed',
+      success: false,
+    })
   }
 }
 
@@ -336,7 +351,10 @@ const submitPersonalInfo = async () => {
     await new Promise((resolve) => setTimeout(resolve, 3500))
     window.location.reload()
   } catch (err) {
-    taskNoti({ message: err || 'Unknown error', success: false })
+    taskNoti({
+      message: err || 'Unknown error',
+      success: false,
+    })
   }
 }
 
@@ -354,6 +372,7 @@ function taskNoti({ message, success }) {
 
 onMounted(async () => {
   isUserLoggedIn.value = await getUserInfo()
+
   await getUserData()
   await get_total_likes()
   await gettotalarticles()
@@ -367,7 +386,8 @@ onMounted(async () => {
   form.value.email_new = userData.value.Email || ''
   form.value.Username = userData.value.Username || ''
 
-  previewSrc.value = userData.value.ProfilePhoto || '/profile/default.jpg'
+  previewSrc.value =
+    userData.value.ProfilePhoto || '/profile/default.jpg'
 
   const allTitles = bookmarkedPosts.value.map((p) => p.title)
   await fetchBookmarks(allTitles)
@@ -475,7 +495,7 @@ onMounted(async () => {
         class="preferences-container ms-2 d-flex justify-content-start align-items-center flex-column"
       >
 
-        <div class="top-container d-flex justify-content-between align-items-center flex-row mb-3">
+        <div class="top-container d-flex justify-content-between align-items-center flex-row">
 
           <div class="title d-flex flex-column align-items-start justify-content-evenly">
             <h5>Followed</h5>
@@ -496,38 +516,25 @@ onMounted(async () => {
 
         </div>
 
-        <div class="bottom-container d-flex flex-column pb-2 mb-4">
+        <div class="bottom-container">
 
-          <div class="cat-container justify-content-center align-items-center top d-flex flex-row">
+          <div class="topics-grid">
 
             <div
-              v-for="topic in preferredTopics.slice(0, 3)"
+              v-for="topic in preferredTopics.slice(0, 6)"
               :key="topic"
-              class="news-cat d-flex justify-content-center align-items-center mx-2 my-2"
+              class="news-cat d-flex justify-content-center align-items-center"
               :class="topic.replace(/\s+/g, '-')"
             >
-              <p class="px-1">{{ topic }}</p>
+              <p class="px-1 mb-0">{{ topic }}</p>
             </div>
 
             <p
               v-if="preferredTopics.length === 0"
-              class="text-muted mx-2 my-4"
+              class="text-muted empty-topics"
             >
               No Topic Has Been Selected
             </p>
-
-          </div>
-
-          <div class="cat-container justify-content-center align-items-center bottom d-flex flex-row">
-
-            <div
-              v-for="topic in preferredTopics.slice(3, 6)"
-              :key="topic"
-              class="news-cat d-flex justify-content-center align-items-center mx-2 my-2"
-              :class="topic.replace(/\s+/g, '-')"
-            >
-              <p class="px-1">{{ topic }}</p>
-            </div>
 
           </div>
         </div>
@@ -632,7 +639,7 @@ onMounted(async () => {
 
       </div>
 
-      <div v-if="bookmarkedPosts" class="bookmarkedpostscontainer">
+      <div class="bookmarkedpostscontainer">
 
         <div v-if="isLoading" class="bookmarked-posts-profile d-flex mt-2">
           <Skel_mid v-for="x in 2" :key="x" />
@@ -676,11 +683,11 @@ onMounted(async () => {
       </div>
 
       <div
-        v-else
+        v-if="!isLoading && userPosts.length === 0"
         class="bookmarkedpostscontainer d-flex justify-content-center align-items-center flex-column"
       >
         <span class="material-symbols-outlined" style="font-size: 8rem">
-          bookmark_remove
+          article
         </span>
         <small>You haven't posted any articles yet</small>
       </div>
@@ -1307,7 +1314,13 @@ export default {
 </script>
 
 <style>
-/* Profile photo: enforce a perfectly circular shape */
+/* Main page spacing */
+.content {
+  padding-left: 5% !important;
+  padding-right: 5% !important;
+}
+
+/* Profile photo */
 .profile-picture {
   width: 150px;
   height: 150px;
@@ -1323,17 +1336,19 @@ export default {
   border-radius: 50%;
 }
 
-/* Followed Topics: consistent height */
+/* Followed Topics container */
 .preferences-container {
   height: 214px;
   min-height: 214px;
   box-sizing: border-box;
   flex-shrink: 0;
+  padding: 20px !important;
 }
 
 .preferences-container .top-container {
   width: 100%;
-  padding: 0 10px;
+  padding: 0 5px;
+  margin-bottom: 12px !important;
 }
 
 .preferences-container .bottom-container {
@@ -1342,16 +1357,42 @@ export default {
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-bottom: 0 !important;
-  padding-bottom: 0 !important;
+  margin: 0 !important;
+  padding: 8px 5px !important;
 }
 
-.preferences-container .cat-container {
-  flex-wrap: wrap;
+/* Followed Topics grid */
+.topics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 10px;
   width: 100%;
+  align-items: center;
+  justify-items: center;
 }
 
-/* Bookmarked Posts: empty state */
+.topics-grid .news-cat {
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  margin: 0 !important;
+  padding: 5px 8px;
+  text-align: center;
+}
+
+.topics-grid .news-cat p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.empty-topics {
+  grid-column: 1 / -1;
+  text-align: center;
+  margin: 0;
+}
+
+/* Bookmarked Posts empty state */
 .bookmarked-empty {
   width: 100%;
   min-height: 250px;
@@ -1372,5 +1413,28 @@ export default {
 
 .bookmarked-empty small {
   max-width: 350px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .content {
+    padding-left: 3% !important;
+    padding-right: 3% !important;
+  }
+
+  .content-top {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 15px;
+  }
+
+  .profile-container {
+    width: 100%;
+  }
+
+  .preferences-container {
+    width: 100%;
+    margin-left: 0 !important;
+  }
 }
 </style>
