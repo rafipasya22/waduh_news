@@ -437,7 +437,9 @@ onMounted(async () => {
     </div>
 
     <!-- USER-MADE POSTS -->
-    <div class="userpost-headline mt-5">
+    <div
+      v-if="userMadePosts.length > 0"
+      class="userpost-headline mt-5">
       <div class="headline-title">
         <h3 class="Headline-top">Made In</h3>
         <h2 class="Headline-bottom">Waduh News</h2>
