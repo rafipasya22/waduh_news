@@ -1,3 +1,4 @@
+
 <script setup>
 import Post_mid from '@/components/post_mid.vue'
 import Navbar from '@/components/navbar.vue'
@@ -138,24 +139,28 @@ function capitalize(input) {
 async function getBookmarkedPosts() {
   const res = await fetch('/api/user-bookmarks')
   const data = await res.json()
+
   if (data.bookmarks && data.bookmarks.length > 0) {
     const slicedNews = data.bookmarks.slice(0, 4)
     await getlike(slicedNews)
     await getcomments(slicedNews)
     return slicedNews.map((post) => ({ ...post, sourceType: 'bookmarks' }))
   }
+
   return []
 }
 
 async function getuserposts() {
   const res = await fetch('/api/user-posts')
   const data = await res.json()
+
   if (data.posts && data.posts.length > 0) {
     const slicedNews = data.posts.slice(0, 4)
     await getlike(slicedNews)
     await getcomments(slicedNews)
     return slicedNews.map((post) => ({ ...post, sourceType: 'userpost' }))
   }
+
   return []
 }
 
@@ -179,6 +184,7 @@ async function gettotalarticles() {
 
 function previewImage(event) {
   const file = event.target.files[0]
+
   if (file && file.type.startsWith('image/')) {
     const reader = new FileReader()
     reader.onload = () => {
@@ -191,15 +197,21 @@ function previewImage(event) {
 async function handleBookmark(post) {
   try {
     await toggleBookmark(post)
-    bookmarkedPosts.value = bookmarkedPosts.value.filter((p) => p.title !== post.title)
+    bookmarkedPosts.value = bookmarkedPosts.value.filter(
+      (p) => p.title !== post.title,
+    )
     taskNoti({ message: 'Bookmark deleted', success: true })
   } catch (error) {
-    taskNoti({ message: error || 'Deleting bookmark failed', success: false })
+    taskNoti({
+      message: error || 'Deleting bookmark failed',
+      success: false,
+    })
   }
 }
 
 async function handleSubmitPassword() {
   errorMessage.value = ''
+
   const formData = new FormData()
   formData.append('Old_pass', oldPass.value)
   formData.append('New_pass', newPass.value)
@@ -210,6 +222,7 @@ async function handleSubmitPassword() {
       method: 'POST',
       body: formData,
     })
+
     const data = await response.json()
 
     if (!response.ok) {
@@ -229,7 +242,6 @@ async function handleUploadPhoto() {
   const formData = new FormData()
   const file = fileInput.value?.files?.[0]
 
-  // Only append a file when the user selected one.
   if (file) {
     formData.append('file', file)
   }
@@ -281,9 +293,15 @@ const deletephoto = async () => {
     const result = await response.json()
 
     if (!response.ok) {
-      taskNoti({ message: result.message || 'Upload failed', success: false })
+      taskNoti({
+        message: result.message || 'Upload failed',
+        success: false,
+      })
     } else {
-      taskNoti({ message: result.message || 'Profile updated successfully', success: true })
+      taskNoti({
+        message: result.message || 'Profile updated successfully',
+        success: true,
+      })
     }
 
     await new Promise((resolve) => setTimeout(resolve, 3500))
@@ -295,6 +313,7 @@ const deletephoto = async () => {
 
 const submitPersonalInfo = async () => {
   const formData = new FormData()
+
   for (const key in form.value) {
     formData.append(key, form.value[key])
   }
@@ -309,7 +328,11 @@ const submitPersonalInfo = async () => {
 
     const data = await res.json()
 
-    taskNoti({ message: data.message || 'Profile updated successfully', success: true })
+    taskNoti({
+      message: data.message || 'Profile updated successfully',
+      success: true,
+    })
+
     await new Promise((resolve) => setTimeout(resolve, 3500))
     window.location.reload()
   } catch (err) {
@@ -320,8 +343,10 @@ const submitPersonalInfo = async () => {
 function taskNoti({ message, success }) {
   taskMsg.value = message
   isSuccess.value = success
+
   const noti = document.querySelector('.noti')
   noti.classList.add('show')
+
   setTimeout(() => {
     noti.classList.remove('show')
   }, 3000)
@@ -333,8 +358,10 @@ onMounted(async () => {
   await get_total_likes()
   await gettotalarticles()
   await get_total_bookmarks()
+
   bookmarkedPosts.value = await getBookmarkedPosts()
   userPosts.value = await getuserposts()
+
   form.value.First_name = userData.value.First_name || ''
   form.value.Last_name = userData.value.Last_name || ''
   form.value.email_new = userData.value.Email || ''
@@ -342,8 +369,9 @@ onMounted(async () => {
 
   previewSrc.value = userData.value.ProfilePhoto || '/profile/default.jpg'
 
-  const allTitles = [...bookmarkedPosts.value].map((p) => p.title)
+  const allTitles = bookmarkedPosts.value.map((p) => p.title)
   await fetchBookmarks(allTitles)
+
   isLoading.value = false
 
   console.log(userData.value)
@@ -351,48 +379,70 @@ onMounted(async () => {
 </script>
 
 <template>
-  <Navbar :loggedIn="isUserLoggedIn" :profilephoto="userData.ProfilePhoto" @notify="taskNoti" />
+  <Navbar
+    :loggedIn="isUserLoggedIn"
+    :profilephoto="userData.ProfilePhoto"
+    @notify="taskNoti"
+  />
+
   <div class="content mb-5 d-flex justify-content-start align-items-start flex-column">
+
+    <!-- Profile Header -->
     <div class="content-top d-flex justify-content-between align-items-end w-100">
+
       <div class="profile-container d-flex justify-content-start align-center flex-row p-3">
+
         <div class="profile-picture m-3">
           <img
-            class="rounded-circle"
+            class="rounded-circle profile-avatar"
             :src="userData.ProfilePhoto ? `${userData.ProfilePhoto}` : '/profile/default.jpg'"
             alt="Profile Picture"
           />
         </div>
+
         <div class="profile-content d-flex justify-content-between flex-column">
+
           <div class="profile-sum">
+
             <div class="Acc-Name">
-              <h2>{{ capitalize(userData.First_name) }} {{ capitalize(userData.Last_name) }}</h2>
+              <h2>
+                {{ capitalize(userData.First_name) }}
+                {{ capitalize(userData.Last_name) }}
+              </h2>
             </div>
+
             <div class="Username">
               <small class="small">@{{ userData.Username }}</small>
             </div>
+
             <div class="joined">
               <small class="small">Joined Since {{ userData.Joined }}</small>
             </div>
+
             <div class="location d-flex justify-content-start align-items-center flex-row my-1">
               <span class="material-symbols-outlined text-muted">home_pin</span>
               <small class="text-muted">
                 {{ userData.Location || 'Location Unknown' }}
               </small>
             </div>
+
             <div class="profile-analytics d-flex justify-content-start align-items-center flex-row">
+
               <div class="likes d-flex justify-content-start align-items-center flex-row me-2">
                 <p class="like-numbers me-1 mb-0">{{ articlePosted }}</p>
                 <small class="small">Article Posted</small>
               </div>
-              <div
-                class="bookmarked-posts d-flex justify-content-start align-items-center flex-row"
-              >
+
+              <div class="bookmarked-posts d-flex justify-content-start align-items-center flex-row">
                 <p class="bookmark-numbers me-1 mb-0">{{ total_bookmarks }}</p>
                 <small class="small">Posts Bookmarked</small>
               </div>
+
             </div>
           </div>
+
           <div class="profile-btns d-flex justify-content-end align-items-end flex-row gap-2">
+
             <div class="edit-profile d-flex justify-content-end align-items-end">
               <a
                 href="#"
@@ -403,6 +453,7 @@ onMounted(async () => {
                 Edit Profile
               </a>
             </div>
+
             <div class="edit-profile d-flex justify-content-end align-items-end">
               <a
                 href="#"
@@ -414,18 +465,23 @@ onMounted(async () => {
                 Write Article
               </a>
             </div>
+
           </div>
         </div>
       </div>
 
+      <!-- Followed Topics -->
       <div
         class="preferences-container ms-2 d-flex justify-content-start align-items-center flex-column"
       >
+
         <div class="top-container d-flex justify-content-between align-items-center flex-row mb-3">
+
           <div class="title d-flex flex-column align-items-start justify-content-evenly">
             <h5>Followed</h5>
             <h5>Topics</h5>
           </div>
+
           <div class="editbtn">
             <a
               href="#"
@@ -437,9 +493,13 @@ onMounted(async () => {
               <p>Edit</p>
             </a>
           </div>
+
         </div>
+
         <div class="bottom-container d-flex flex-column pb-2 mb-4">
+
           <div class="cat-container justify-content-center align-items-center top d-flex flex-row">
+
             <div
               v-for="topic in preferredTopics.slice(0, 3)"
               :key="topic"
@@ -448,13 +508,18 @@ onMounted(async () => {
             >
               <p class="px-1">{{ topic }}</p>
             </div>
-            <p v-if="preferredTopics.length === 0" class="text-muted mx-2 my-4">
+
+            <p
+              v-if="preferredTopics.length === 0"
+              class="text-muted mx-2 my-4"
+            >
               No Topic Has Been Selected
             </p>
+
           </div>
-          <div
-            class="cat-container justify-content-center align-items-center bottom d-flex flex-row"
-          >
+
+          <div class="cat-container justify-content-center align-items-center bottom d-flex flex-row">
+
             <div
               v-for="topic in preferredTopics.slice(3, 6)"
               :key="topic"
@@ -463,77 +528,118 @@ onMounted(async () => {
             >
               <p class="px-1">{{ topic }}</p>
             </div>
+
           </div>
         </div>
       </div>
     </div>
 
+    <!-- Bookmarked Posts -->
     <div class="bookmarkscontainer d-flex justify-content-start align-items-start flex-column">
-      <div
-        class="bookmarked-top d-flex justify-content-between align-items-center flex-row mt-4 w-100"
-      >
+
+      <div class="bookmarked-top d-flex justify-content-between align-items-center flex-row mt-4 w-100">
+
         <div class="bookmarked-posts-title">
           <h3>Bookmarked <span>Posts</span></h3>
         </div>
-        <router-link to="/profile/bookmarks/seeall" class="seeall">See all</router-link>
+
+        <router-link to="/profile/bookmarks/seeall" class="seeall">
+          See all
+        </router-link>
+
       </div>
 
-      <div v-if="bookmarkedPosts" class="bookmarkedpostscontainer">
-        <div v-if="isLoading" class="bookmarked-posts-profile d-flex mt-2">
+      <div class="bookmarkedpostscontainer w-100">
+
+        <!-- Loading State -->
+        <div
+          v-if="isLoading"
+          class="bookmarked-posts-profile d-flex mt-2"
+        >
           <Skel_mid v-for="x in 2" :key="x" />
         </div>
-        <div v-else class="bookmarked-posts-profile d-flex align-items-start mt-2">
-          <Post_mid
-            v-for="(post, index) in bookmarkedPosts.slice(0, 2)"
-            :key="index"
-            :post="post"
-            :userdata="userData"
-            :bookmarked="bookmarkedTitles.includes(post.title)"
-            @toggleBookmark="() => handleBookmark(post)"
-            @opensharemodal="openShareModal"
-          />
+
+        <!-- Empty State -->
+        <div
+          v-else-if="bookmarkedPosts.length === 0"
+          class="bookmarked-empty d-flex justify-content-center align-items-center flex-column"
+        >
+          <span class="material-symbols-outlined">
+            bookmark_remove
+          </span>
+
+          <h5>No Bookmarked Posts Yet</h5>
+
+          <small>
+            You haven't bookmarked any articles.
+            Start exploring and save something interesting!
+          </small>
         </div>
-        <div v-if="isLoading" class="bookmarked-posts-profile d-flex mt-2">
-          <Skel_mid v-for="x in 2" :key="x" />
-        </div>
-        <div v-else class="bookmarked-posts-profile d-flex mt-2">
-          <Post_mid
-            v-for="(post, index) in bookmarkedPosts.slice(2, 4)"
-            :key="index"
-            :post="post"
-            :userdata="userData"
-            :bookmarked="bookmarkedTitles.includes(post.title)"
-            @toggleBookmark="() => handleBookmark(post)"
-            @opensharemodal="openShareModal"
-          />
-        </div>
-      </div>
-      <div
-        v-else
-        class="bookmarkedpostscontainer d-flex justify-content-center align-items-center flex-column"
-      >
-        <span class="material-symbols-outlined" style="font-size: 8rem"> bookmark_remove </span>
-        <small>You haven't bookmarked any post yet</small>
+
+        <!-- Populated State -->
+        <template v-else>
+
+          <div class="bookmarked-posts-profile d-flex align-items-start mt-2">
+
+            <Post_mid
+              v-for="(post, index) in bookmarkedPosts.slice(0, 2)"
+              :key="index"
+              :post="post"
+              :userdata="userData"
+              :bookmarked="bookmarkedTitles.includes(post.title)"
+              @toggleBookmark="() => handleBookmark(post)"
+              @opensharemodal="openShareModal"
+            />
+
+          </div>
+
+          <div
+            v-if="bookmarkedPosts.length > 2"
+            class="bookmarked-posts-profile d-flex mt-2"
+          >
+
+            <Post_mid
+              v-for="(post, index) in bookmarkedPosts.slice(2, 4)"
+              :key="index"
+              :post="post"
+              :userdata="userData"
+              :bookmarked="bookmarkedTitles.includes(post.title)"
+              @toggleBookmark="() => handleBookmark(post)"
+              @opensharemodal="openShareModal"
+            />
+
+          </div>
+
+        </template>
       </div>
     </div>
+
+    <!-- Posted Articles -->
     <div
       class="bookmarkscontainer d-flex justify-content-start align-items-start flex-column"
       :class="articlePosted > 0 ? 'show' : 'd-none'"
     >
-      <div
-        class="bookmarked-top d-flex justify-content-between align-items-center flex-row mt-4 w-100"
-      >
+
+      <div class="bookmarked-top d-flex justify-content-between align-items-center flex-row mt-4 w-100">
+
         <div class="bookmarked-posts-title">
           <h3>Posted <span>Articles</span></h3>
         </div>
-        <router-link to="/profile/article/posted/seeall" class="seeall">See all</router-link>
+
+        <router-link to="/profile/article/posted/seeall" class="seeall">
+          See all
+        </router-link>
+
       </div>
 
       <div v-if="bookmarkedPosts" class="bookmarkedpostscontainer">
+
         <div v-if="isLoading" class="bookmarked-posts-profile d-flex mt-2">
           <Skel_mid v-for="x in 2" :key="x" />
         </div>
+
         <div v-else class="bookmarked-posts-profile d-flex align-items-start mt-2">
+
           <Post_mid
             v-for="(post, index) in userPosts.slice(0, 2)"
             :key="index"
@@ -545,11 +651,15 @@ onMounted(async () => {
             @deletepost="deletePost"
             @openeditmodal="openeditmodal"
           />
+
         </div>
+
         <div v-if="isLoading" class="bookmarked-posts-profile d-flex mt-2">
           <Skel_mid v-for="x in 2" :key="x" />
         </div>
+
         <div v-else class="bookmarked-posts-profile d-flex mt-2">
+
           <Post_mid
             v-for="(post, index) in userPosts.slice(2, 4)"
             :key="index"
@@ -561,20 +671,26 @@ onMounted(async () => {
             @deletepost="deletePost"
             @openeditmodal="openeditmodal"
           />
+
         </div>
       </div>
+
       <div
         v-else
         class="bookmarkedpostscontainer d-flex justify-content-center align-items-center flex-column"
       >
-        <span class="material-symbols-outlined" style="font-size: 8rem"> bookmark_remove </span>
+        <span class="material-symbols-outlined" style="font-size: 8rem">
+          bookmark_remove
+        </span>
         <small>You haven't posted any articles yet</small>
       </div>
+
     </div>
   </div>
 
   <Noti :taskStatus="isSuccess" :taskMsg="taskMsg" />
 
+  <!-- Settings Modal -->
   <div
     class="modal fade"
     id="settingsModal"
@@ -584,16 +700,19 @@ onMounted(async () => {
   >
     <div class="modal-dialog">
       <div class="modal-content">
+
         <div class="modal-header d-flex justify-content-between align-items-center flex-row">
           <h5 class="modal-title" id="settingsModalLabel">Settings</h5>
 
           <a type="button" class="closebtn" data-bs-dismiss="modal" aria-label="Close">
-            <span class="material-symbols-outlined"> close </span>
+            <span class="material-symbols-outlined">close</span>
           </a>
         </div>
+
         <div class="modal-body">
           <div class="switch d-flex align-items-center justify-content-between flex-row">
             <p style="margin-bottom: 0 !important">Dark Mode</p>
+
             <div class="form-check form-switch">
               <input
                 class="form-check-input custom-switch"
@@ -604,10 +723,12 @@ onMounted(async () => {
             </div>
           </div>
         </div>
+
       </div>
     </div>
   </div>
 
+  <!-- Preferences Modal -->
   <div
     class="modal fade"
     id="prefmodal"
@@ -617,22 +738,29 @@ onMounted(async () => {
   >
     <div class="modal-dialog modal-lg">
       <div class="modal-content">
+
         <div class="modal-header d-flex justify-content-between align-items-center flex-row">
-          <h2 class="modal-title" id="prefmodallabel"><span>Edit</span> Preferences</h2>
+          <h2 class="modal-title" id="prefmodallabel">
+            <span>Edit</span> Preferences
+          </h2>
+
           <a type="button" class="closebtn" data-bs-dismiss="modal" aria-label="Close">
-            <span class="material-symbols-outlined"> close </span>
+            <span class="material-symbols-outlined">close</span>
           </a>
         </div>
+
         <div class="modal-body">
           <div class="edit-prefs">
-            <div
-              class="available-topics d-flex justify-content-start align-items-start flex-column mb-5"
-            >
+
+            <div class="available-topics d-flex justify-content-start align-items-start flex-column mb-5">
+
               <h5>Available Topics</h5>
+
               <div
                 class="categories-edit d-flex justify-content-start align-items-start flex-row"
                 id="available-topics"
               >
+
                 <div
                   v-for="topic in availableTopics"
                   :key="topic"
@@ -640,25 +768,30 @@ onMounted(async () => {
                   :class="topic.replace(/\s+/g, '-')"
                   :data-topic="topic"
                 >
+
                   <div class="cat-text">
                     <p class="px-1">{{ topic }}</p>
                   </div>
+
                   <div class="cat-btn">
                     <a href="#" @click.prevent="toggleTopic(topic)">
-                      <span class="material-symbols-outlined"> add </span>
+                      <span class="material-symbols-outlined">add</span>
                     </a>
                   </div>
+
                 </div>
               </div>
             </div>
-            <div
-              class="preferred-topics d-flex justify-content-start align-items-start flex-column mt-5 mb-4"
-            >
+
+            <div class="preferred-topics d-flex justify-content-start align-items-start flex-column mt-5 mb-4">
+
               <h5>Preferred Topics</h5>
+
               <div
                 class="pref-edit d-flex justify-content-start align-items-start flex-row"
                 id="preferred-topics"
               >
+
                 <div
                   v-for="topic in preferredTopics"
                   :key="topic"
@@ -666,9 +799,11 @@ onMounted(async () => {
                   :class="topic.replace(/\s+/g, '-')"
                   :data-topic="topic"
                 >
+
                   <div class="cat-text">
                     <p class="px-1">{{ topic }}</p>
                   </div>
+
                   <div class="cat-btn">
                     <a href="#" @click.prevent="toggleTopic(topic)">
                       <span class="material-symbols-outlined" style="transform: rotate(45deg)">
@@ -676,11 +811,13 @@ onMounted(async () => {
                       </span>
                     </a>
                   </div>
+
                 </div>
               </div>
             </div>
           </div>
         </div>
+
         <div class="modal-footer">
           <button
             type="button"
@@ -691,10 +828,12 @@ onMounted(async () => {
             Save Changes
           </button>
         </div>
+
       </div>
     </div>
   </div>
 
+  <!-- Edit Personal Info Modal -->
   <div
     class="modal fade"
     id="editModal"
@@ -704,31 +843,50 @@ onMounted(async () => {
   >
     <div class="modal-dialog">
       <div class="modal-content">
+
         <div class="modal-header d-flex justify-content-between align-items-center flex-row">
           <h5 class="modal-title" id="editModalLabel">Edit Personal Info</h5>
 
           <a type="button" class="closebtn" data-bs-toggle="modal" data-bs-target="#profilemodal">
-            <span class="material-symbols-outlined"> close </span>
+            <span class="material-symbols-outlined">close</span>
           </a>
         </div>
+
         <div class="modal-body">
           <form @submit.prevent="submitPersonalInfo">
+
             <div class="mb-3">
               <label for="First_name" class="form-label">First Name</label>
-              <input type="text" class="input-form" id="First_name" v-model="form.First_name" />
+              <input
+                type="text"
+                class="input-form"
+                id="First_name"
+                v-model="form.First_name"
+              />
             </div>
 
             <div class="mb-3">
               <label for="Last_name" class="form-label">Last Name</label>
-              <input type="text" class="input-form" id="Last_name" v-model="form.Last_name" />
+              <input
+                type="text"
+                class="input-form"
+                id="Last_name"
+                v-model="form.Last_name"
+              />
             </div>
 
             <div class="mb-3">
               <label for="Username" class="form-label">Username</label>
-              <input type="text" class="input-form" id="Username" v-model="form.Username" />
+              <input
+                type="text"
+                class="input-form"
+                id="Username"
+                v-model="form.Username"
+              />
             </div>
 
             <div class="modal-footer">
+
               <button
                 type="button"
                 class="btn btn-secondary"
@@ -737,7 +895,11 @@ onMounted(async () => {
               >
                 Cancel
               </button>
-              <button type="submit" class="btn btn-save-changes">Save Changes</button>
+
+              <button type="submit" class="btn btn-save-changes">
+                Save Changes
+              </button>
+
             </div>
           </form>
         </div>
@@ -745,6 +907,7 @@ onMounted(async () => {
     </div>
   </div>
 
+  <!-- Update Password Modal -->
   <div
     class="modal fade"
     id="updatePasswordModal"
@@ -754,14 +917,18 @@ onMounted(async () => {
   >
     <div class="modal-dialog">
       <div class="modal-content">
+
         <div class="modal-header d-flex justify-content-between align-items-center flex-row">
           <h5 class="modal-title" id="updatePasswordModalLabel">Update Password</h5>
+
           <a type="button" class="closebtn" data-bs-toggle="modal" data-bs-target="#profilemodal">
-            <span class="material-symbols-outlined"> close </span>
+            <span class="material-symbols-outlined">close</span>
           </a>
         </div>
+
         <div class="modal-body">
           <form @submit.prevent="handleSubmitPassword" id="passform">
+
             <div class="mb-3">
               <label for="oldPassword" class="form-label">Old Password</label>
               <input
@@ -772,6 +939,7 @@ onMounted(async () => {
                 required
               />
             </div>
+
             <div class="mb-3">
               <label for="newPassword" class="form-label">New Password</label>
               <input
@@ -782,6 +950,7 @@ onMounted(async () => {
                 required
               />
             </div>
+
             <div class="mb-3">
               <label for="confirmNewPassword" class="form-label">Confirm New Password</label>
               <input
@@ -791,11 +960,17 @@ onMounted(async () => {
                 id="confirmNewPassword"
                 required
               />
-              <div v-if="errorMessage" style="color: red; margin-top: 1rem; font-size: 15px">
+
+              <div
+                v-if="errorMessage"
+                style="color: red; margin-top: 1rem; font-size: 15px"
+              >
                 {{ errorMessage }}
               </div>
             </div>
+
             <div class="modal-footer">
+
               <button
                 type="button"
                 class="btn btn-secondary"
@@ -804,7 +979,11 @@ onMounted(async () => {
               >
                 Cancel
               </button>
-              <button type="submit" class="btn btn-save-changes">Update Password</button>
+
+              <button type="submit" class="btn btn-save-changes">
+                Update Password
+              </button>
+
             </div>
           </form>
         </div>
@@ -812,6 +991,7 @@ onMounted(async () => {
     </div>
   </div>
 
+  <!-- Profile Modal -->
   <div
     class="modal fade"
     id="profilemodal"
@@ -821,20 +1001,28 @@ onMounted(async () => {
   >
     <div class="modal-dialog modal-xl modal-dialog-centered">
       <div class="modal-content">
+
         <div class="modal-header d-flex justify-content-between align-items-center flex-row">
-          <h2 class="modal-title" id="profilemodallabel"><span>Edit</span> Profile</h2>
+          <h2 class="modal-title" id="profilemodallabel">
+            <span>Edit</span> Profile
+          </h2>
+
           <a type="button" class="closebtn" data-bs-dismiss="modal" aria-label="Close">
-            <span class="material-symbols-outlined"> close </span>
+            <span class="material-symbols-outlined">close</span>
           </a>
         </div>
+
         <div class="modal-body">
           <div class="editprofile-container">
+
             <form
               @submit.prevent="handleUploadPhoto"
               id="uploadphoto"
               enctype="multipart/form-data"
             >
+
               <div class="d-flex align-items-center mb-4">
+
                 <div class="me-3">
                   <img
                     id="preview-img"
@@ -846,6 +1034,7 @@ onMounted(async () => {
                 </div>
 
                 <div class="container-editprofile">
+
                   <input
                     type="file"
                     id="fileInput"
@@ -855,35 +1044,46 @@ onMounted(async () => {
                     ref="fileInput"
                   />
 
-                  <div
-                    class="container-edit-bottom d-flex justify-content-between align-items-center flex-row"
-                  >
+                  <div class="container-edit-bottom d-flex justify-content-between align-items-center flex-row">
+
                     <p class="small text-muted mt-1" style="color: var(--grey) !important">
-                      At least 800x800 px recommended.<br />JPG or PNG is allowed
+                      At least 800x800 px recommended.<br />
+                      JPG or PNG is allowed
                     </p>
+
                     <button
                       type="button"
                       class="btn btn-save-changes ms-lg-auto"
                       data-bs-toggle="modal"
                       data-bs-target="#updatePasswordModal"
                     >
-                      <i class="fas fa-pencil-alt me-1"></i> Change Password
+                      <i class="fas fa-pencil-alt me-1"></i>
+                      Change Password
                     </button>
+
                   </div>
                 </div>
               </div>
 
               <h5>Personal Info</h5>
-              <div
-                class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3"
-              >
+
+              <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+
                 <div>
                   <p class="mb-1">
-                    <strong>Full Name</strong>: {{ userData.First_name }} {{ userData.Last_name }}
+                    <strong>Full Name</strong>:
+                    {{ userData.First_name }} {{ userData.Last_name }}
                   </p>
-                  <p class="mb-1"><strong>Email</strong>: {{ userData.Email }}</p>
-                  <p class="mb-1"><strong>Username</strong>: @{{ userData.Username }}</p>
+
+                  <p class="mb-1">
+                    <strong>Email</strong>: {{ userData.Email }}
+                  </p>
+
+                  <p class="mb-1">
+                    <strong>Username</strong>: @{{ userData.Username }}
+                  </p>
                 </div>
+
                 <div class="edit-profile d-flex justify-content-end align-items-end">
                   <a
                     href="#"
@@ -894,9 +1094,11 @@ onMounted(async () => {
                     Edit Personal Info
                   </a>
                 </div>
+
               </div>
 
               <h5>Location</h5>
+
               <div class="d-flex align-items-center mb-3">
                 <textarea
                   v-model="location"
@@ -906,19 +1108,28 @@ onMounted(async () => {
                   name="location"
                 ></textarea>
               </div>
+
             </form>
           </div>
         </div>
+
         <div
           class="modal-footer d-flex justify-content-between align-items-center flex-row"
           style="width: 100%"
         >
+
           <form @submit.prevent="deletephoto" method="post">
-            <button type="submit" class="btn btn-danger btn-sm" name="delete_photo">
+            <button
+              type="submit"
+              class="btn btn-danger btn-sm"
+              name="delete_photo"
+            >
               Delete Profile Photo
             </button>
           </form>
+
           <div class="d-flex justify-content-end flex-row">
+
             <button
               type="button"
               data-bs-dismiss="modal"
@@ -927,15 +1138,25 @@ onMounted(async () => {
             >
               Cancel
             </button>
-            <button type="submit" name="submit" form="uploadphoto" class="btn btn-save-changes">
+
+            <button
+              type="submit"
+              name="submit"
+              form="uploadphoto"
+              class="btn btn-save-changes"
+            >
               Save Changes
             </button>
+
           </div>
         </div>
+
       </div>
     </div>
   </div>
+
   <Footer />
+
   <Share_mod :postData="postData" />
   <Add_article @notify="taskNoti" />
   <Edit_article :postData="Datapost" @notify="taskNoti" />
@@ -944,10 +1165,20 @@ onMounted(async () => {
 <script>
 export default {
   name: 'UserProfileBookmarks',
+
   data() {
     return {
-      allTopics: ['Sports', 'Science', 'Technology', 'Health', 'Business', 'Entertainment'],
+      allTopics: [
+        'Sports',
+        'Science',
+        'Technology',
+        'Health',
+        'Business',
+        'Entertainment',
+      ],
+
       preferredTopics: [],
+
       user: {
         ProfilePhoto: null,
         First_name: 'John',
@@ -956,6 +1187,7 @@ export default {
         Joined: 'January 2023',
         Location: null,
       },
+
       bookmarkedPosts: [
         {
           image: null,
@@ -980,27 +1212,37 @@ export default {
       ],
     }
   },
+
   computed: {
     availableTopics() {
-      return this.allTopics.filter((topic) => !this.preferredTopics.includes(topic))
+      return this.allTopics.filter(
+        (topic) => !this.preferredTopics.includes(topic),
+      )
     },
+
     topTopics() {
       const shuffled = [...this.preferredTopics]
+
       for (let i = shuffled.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1))
         ;[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
       }
+
       return shuffled.slice(0, 3)
     },
+
     bottomTopics() {
       const shuffled = [...this.preferredTopics]
+
       for (let i = shuffled.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1))
         ;[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
       }
+
       return shuffled.slice(3, 6)
     },
   },
+
   mounted() {
     fetch('/api/user-preferences')
       .then((res) => res.json())
@@ -1009,13 +1251,18 @@ export default {
           this.preferredTopics = data.preferred_topics || []
         }
       })
-      .catch((err) => console.error('Error fetching user preferences:', err))
+      .catch((err) =>
+        console.error('Error fetching user preferences:', err),
+      )
   },
+
   methods: {
     toggleTopic(topic) {
       const index = this.preferredTopics.indexOf(topic)
+
       if (index > -1) {
         this.preferredTopics.splice(index, 1)
+
         fetch(`/api/remove-preference/${encodeURIComponent(topic)}`, {
           method: 'DELETE',
         })
@@ -1034,13 +1281,16 @@ export default {
         this.preferredTopics.push(topic)
       }
     },
+
     savePreferences() {
       fetch('/api/save-preferences', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ topics: this.preferredTopics }),
+        body: JSON.stringify({
+          topics: this.preferredTopics,
+        }),
       })
         .then((res) => {
           if (!res.ok) throw new Error('Saving Preferences Failed')
@@ -1055,3 +1305,72 @@ export default {
   },
 }
 </script>
+
+<style>
+/* Profile photo: enforce a perfectly circular shape */
+.profile-picture {
+  width: 150px;
+  height: 150px;
+  flex-shrink: 0;
+}
+
+.profile-avatar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+/* Followed Topics: consistent height */
+.preferences-container {
+  height: 214px;
+  min-height: 214px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.preferences-container .top-container {
+  width: 100%;
+  padding: 0 10px;
+}
+
+.preferences-container .bottom-container {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.preferences-container .cat-container {
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+/* Bookmarked Posts: empty state */
+.bookmarked-empty {
+  width: 100%;
+  min-height: 250px;
+  padding: 30px 20px;
+  text-align: center;
+  color: var(--grey);
+}
+
+.bookmarked-empty .material-symbols-outlined {
+  font-size: 4rem;
+  margin-bottom: 12px;
+}
+
+.bookmarked-empty h5 {
+  margin-bottom: 8px;
+  color: inherit;
+}
+
+.bookmarked-empty small {
+  max-width: 350px;
+}
+</style>
