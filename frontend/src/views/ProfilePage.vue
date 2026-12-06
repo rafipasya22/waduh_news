@@ -1316,6 +1316,8 @@ export default {
 <style>
 /* Main page spacing */
 .content-page {
+  margin-top: 9rem;
+  min-height: 70vh;
   padding-left: 5% !important;
   padding-right: 5% !important;
 }
