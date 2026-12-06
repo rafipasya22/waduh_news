@@ -405,7 +405,7 @@ onMounted(async () => {
     @notify="taskNoti"
   />
 
-  <div class="content mb-5 d-flex justify-content-start align-items-start flex-column">
+  <div class="content-page mb-5 d-flex justify-content-start align-items-start flex-column">
 
     <!-- Profile Header -->
     <div class="content-top d-flex justify-content-between align-items-end w-100">
@@ -1315,7 +1315,7 @@ export default {
 
 <style>
 /* Main page spacing */
-.content {
+.content-page {
   padding-left: 5% !important;
   padding-right: 5% !important;
 }
@@ -1417,7 +1417,7 @@ export default {
 
 /* Responsive adjustments */
 @media (max-width: 768px) {
-  .content {
+  .content-page {
     padding-left: 3% !important;
     padding-right: 3% !important;
   }
